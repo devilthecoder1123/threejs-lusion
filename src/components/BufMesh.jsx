@@ -2,6 +2,25 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { loadPackedBufMesh } from "../utils/loadPackedBufMesh";
 
+function makeCircleTexture() {
+  const size = 128;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.35, "rgba(255,255,255,0.9)");
+  g.addColorStop(0.65, "rgba(255,255,255,0.25)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function guessColorAttribute(geometry) {
   // Some .buf meshes have "Cd" (often Houdini "color"). Here it is 1 component; map to grayscale.
   const cd = geometry.getAttribute("Cd");
@@ -75,6 +94,8 @@ export default function BufAsset({
   const threeBlending =
     blending === "normal" ? THREE.NormalBlending : THREE.AdditiveBlending;
 
+  const circleMap = useMemo(() => makeCircleTexture(), []);
+
   const pointsMaterial = useMemo(
     () =>
       new THREE.PointsMaterial({
@@ -85,14 +106,17 @@ export default function BufAsset({
         opacity: 0.9,
         depthWrite: false,
         blending: threeBlending,
+        map: circleMap,
+        alphaTest: 0.05,
       }),
-    [pointSize, threeBlending]
+    [pointSize, threeBlending, circleMap]
   );
 
   if (!loaded) return null;
   const { geometry, header } = loaded;
 
   if (header.meshType === "Points") {
+    pointsMaterial.vertexColors = Boolean(geometry.getAttribute("color"));
     pointsMaterial.opacity = opacity;
     return (
       <points
@@ -107,6 +131,7 @@ export default function BufAsset({
     );
   }
 
+  meshMaterial.vertexColors = Boolean(geometry.getAttribute("color"));
   meshMaterial.opacity = opacity;
   return (
     <mesh

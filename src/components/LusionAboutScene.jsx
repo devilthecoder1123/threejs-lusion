@@ -14,7 +14,7 @@ function softstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
-function LightBeam({ position = [0, 1.1, -0.2], materialRef }) {
+function LightBeam({ position = [0, 2.25, 0.05], materialRef }) {
   const mat = useMemo(() => {
     return new THREE.ShaderMaterial({
       transparent: true,
@@ -56,8 +56,8 @@ function LightBeam({ position = [0, 1.1, -0.2], materialRef }) {
   }, [mat, materialRef]);
 
   return (
-    <mesh position={position} rotation={[-0.35, 0.0, 0.08]}>
-      <coneGeometry args={[0.9, 2.6, 48, 1, true]} />
+    <mesh position={position} rotation={[-0.55, 0.0, 0.06]}>
+      <coneGeometry args={[1.35, 4.4, 64, 1, true]} />
       <primitive object={mat} attach="material" />
     </mesh>
   );
@@ -67,8 +67,25 @@ function FloatingDust() {
   const points = useRef();
   const { viewport } = useThree();
 
+  const map = useMemo(() => {
+    const size = 128;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.4, "rgba(255,255,255,0.8)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+
   const geo = useMemo(() => {
-    const count = 1400;
+    const count = 900;
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const x = (Math.random() - 0.5) * viewport.width * 1.2;
@@ -86,15 +103,17 @@ function FloatingDust() {
   const mat = useMemo(
     () =>
       new THREE.PointsMaterial({
-        size: 0.015,
+        size: 0.01,
         sizeAttenuation: true,
         color: new THREE.Color("#cfe1ff"),
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.18,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
+        map,
+        alphaTest: 0.05,
       }),
-    []
+    [map]
   );
 
   useFrame((state) => {
@@ -106,16 +125,17 @@ function FloatingDust() {
   return <points ref={points} geometry={geo} material={mat} frustumCulled={false} />;
 }
 
-export default function LusionAboutScene({ hovered }) {
+export default function LusionAboutScene() {
   const rig = useRef();
   const { camera, scene } = useThree();
   const spot = useRef();
   const beamMat = useRef();
+  const lightTarget = useRef();
   const scroll = useRef({ t: 0 });
 
   // Atmosphere
   useMemo(() => {
-    scene.fog = new THREE.FogExp2("#070a12", 0.55);
+    scene.fog = new THREE.FogExp2("#070a12", 0.38);
     scene.background = new THREE.Color("#050712");
     return null;
   }, [scene]);
@@ -142,13 +162,14 @@ export default function LusionAboutScene({ hovered }) {
   const cam = useMemo(() => {
     // Keyframes tuned to feel like Lusion’s slow push-in + slight pan.
     return {
-      p0: new THREE.Vector3(0.0, 0.62, 1.55),
-      p1: new THREE.Vector3(-0.08, 0.58, 1.25),
-      p2: new THREE.Vector3(0.12, 0.54, 1.05),
-      p3: new THREE.Vector3(0.0, 0.5, 0.9),
-      l0: new THREE.Vector3(0.0, 0.18, 0.0),
-      l1: new THREE.Vector3(0.0, 0.14, 0.0),
-      l2: new THREE.Vector3(0.0, 0.12, 0.0),
+      p0: new THREE.Vector3(0.0, 1.25, 4.15),
+      p1: new THREE.Vector3(-0.08, 1.12, 3.55),
+      p2: new THREE.Vector3(0.1, 0.98, 3.0),
+      p3: new THREE.Vector3(0.0, 0.9, 2.55),
+      // Look down into the crater so terrain + astronaut sit low in frame like Lusion
+      l0: new THREE.Vector3(0.0, -0.55, 0.05),
+      l1: new THREE.Vector3(0.0, -0.6, 0.06),
+      l2: new THREE.Vector3(0.0, -0.62, 0.06),
     };
   }, []);
 
@@ -183,7 +204,7 @@ export default function LusionAboutScene({ hovered }) {
 
     // Fog density subtly ramps with scroll to add cinematic depth
     if (scene.fog) {
-      scene.fog.density = 0.48 + t * 0.22;
+      scene.fog.density = 0.32 + t * 0.18;
     }
 
     if (rig.current) {
@@ -195,140 +216,76 @@ export default function LusionAboutScene({ hovered }) {
 
     // Light “breathes” with scroll: stronger near the middle, dimmer at ends
     const beam = 0.35 + 0.65 * (1 - Math.abs(t - 0.5) * 2);
-    if (spot.current) spot.current.intensity = 8 + 10 * beam;
-    if (beamMat.current) beamMat.current.uniforms.uOpacity.value = 0.35 + 0.35 * beam;
+    if (spot.current) spot.current.intensity = 18 + 22 * beam;
+    if (beamMat.current) beamMat.current.uniforms.uOpacity.value = 0.28 + 0.42 * beam;
+
+    if (lightTarget.current && spot.current) {
+      // keep beam focused around astronaut region
+      // IMPORTANT: make sure spot.target is actually in the scene graph
+      if (spot.current.target !== lightTarget.current) {
+        spot.current.target = lightTarget.current;
+        scene.add(lightTarget.current);
+      }
+      spot.current.target.updateMatrixWorld();
+    }
   });
 
-  // hover → choose which “hero” asset should be strongest
-  const lineTarget =
-    !hovered || hovered === "tomorrowland"
-      ? "reel"
-      : hovered === "navy-pier"
-      ? "office"
-      : hovered === "msi-chicago"
-      ? "capability"
-      : null;
-
-  const peopleTarget =
-    hovered === "phone"
-      ? "andrii"
-      : hovered === "kikk"
-      ? "luana"
-      : hovered === "kennedy"
-      ? "sunny"
-      : hovered === "opera"
-      ? "paul"
-      : null;
-
-  // Soft fade weights (simple but effective)
-  const baseLine = lineTarget ? 1 : 0;
-  const basePeople = peopleTarget ? 1 : 0;
-  const lineFade = softstep(0, 1, baseLine);
-  const peopleFade = softstep(0, 1, basePeople);
+  const lineFade = 1;
+  const peopleFade = 0;
 
   return (
     <group ref={rig}>
-      <ambientLight intensity={0.05} />
+      <ambientLight intensity={0.12} />
+      <hemisphereLight args={["#a9c0ff", "#040613", 0.32]} />
       <spotLight
         ref={spot}
-        position={[-0.45, 1.7, 0.5]}
+        position={[0.0, 4.2, 1.1]}
         intensity={12}
-        angle={0.6}
-        penumbra={0.9}
+        angle={0.38}
+        penumbra={0.85}
         color={"#d7e6ff"}
-        distance={6}
+        distance={12}
       />
-      <directionalLight position={[1.8, 2.4, 1.6]} intensity={0.4} color={"#9fb8ff"} />
+      <directionalLight position={[2.2, 2.8, 1.6]} intensity={0.45} color={"#9fb8ff"} />
+      <directionalLight position={[-1.8, 1.2, 1.4]} intensity={0.18} color={"#ffffff"} />
 
       <LightBeam materialRef={beamMat} />
       <FloatingDust />
 
       {/* Terrain */}
-      <BufAsset url="/buf/terrain.buf" position={[0, -0.62, 0]} scale={1.55} opacity={1} />
+      <BufAsset url="/buf/terrain.buf" position={[0, -1.35, 0]} scale={3.1} opacity={1} blending="normal" />
       <BufAsset
         url="/buf/terrain_lines.buf"
-        position={[0, -0.62, 0]}
-        scale={1.55}
-        opacity={0.35}
-        pointSize={0.008}
+        position={[0, -1.35, 0]}
+        scale={3.1}
+        opacity={0.14}
+        pointSize={0.0025}
       />
+
+      {/* Astronaut (from Lusion person mesh .buf) */}
+      <BufAsset
+        url="/buf/person.buf"
+        position={[0.0, -1.08, 0.12]}
+        rotation={[0, 0.25, 0]}
+        scale={0.14}
+        opacity={1}
+        blending="normal"
+        color="#dfe8ff"
+      />
+
+      {/* Light target helper (invisible) */}
+      <object3D ref={lightTarget} position={[0.0, -1.02, 0.12]} />
 
       {/* Rocks (static meshes, add depth like in screenshot) */}
-      <group position={[0, -0.62, 0]} scale={1.55}>
-        <BufAsset url="/buf/rock_1.buf" position={[-0.75, 0.2, -0.35]} rotation={[0.1, 0.5, 0]} scale={0.25} opacity={0.9} />
-        <BufAsset url="/buf/rock_2.buf" position={[0.65, 0.18, -0.2]} rotation={[0.0, -0.6, 0.05]} scale={0.22} opacity={0.9} />
-        <BufAsset url="/buf/rock_3.buf" position={[0.25, 0.12, 0.25]} rotation={[0.0, 0.2, -0.08]} scale={0.18} opacity={0.85} />
+      <group position={[0, -1.35, 0]} scale={3.1}>
+        <BufAsset url="/buf/rock_1.buf" position={[-0.92, 0.12, -0.55]} rotation={[0.1, 0.55, 0]} scale={0.18} opacity={0.9} blending="normal" />
+        <BufAsset url="/buf/rock_2.buf" position={[0.86, 0.1, -0.35]} rotation={[0.0, -0.65, 0.05]} scale={0.17} opacity={0.9} blending="normal" />
+        <BufAsset url="/buf/rock_3.buf" position={[0.25, 0.07, 0.12]} rotation={[0.0, 0.25, -0.08]} scale={0.14} opacity={0.85} blending="normal" />
       </group>
 
-      {/* Line hero (fade instead of hard swap) */}
-      <BufAsset
-        url="/buf/line_reel.buf"
-        position={[0.0, 0.02, 0.0]}
-        scale={0.72}
-        opacity={!lineTarget || lineTarget === "reel" ? 0.95 : 0.0}
-        visible={true}
-        blending="normal"
-      />
-      <BufAsset
-        url="/buf/line_office.buf"
-        position={[0.0, 0.02, 0.0]}
-        scale={0.72}
-        opacity={lineTarget === "office" ? 0.95 : 0.0}
-        visible={true}
-        blending="normal"
-      />
-      <BufAsset
-        url="/buf/line_capability.buf"
-        position={[0.0, 0.02, 0.0]}
-        scale={0.72}
-        opacity={lineTarget === "capability" ? 0.95 : 0.0}
-        visible={true}
-        blending="normal"
-      />
-
-      {/* People pointclouds (fade in) */}
-      <BufAsset
-        url="/buf/andrii.buf"
-        position={[0.0, 0.05, 0.0]}
-        scale={1.0}
-        opacity={peopleTarget === "andrii" ? 1.0 : 0.0}
-        pointSize={0.01}
-      />
-      <BufAsset
-        url="/buf/luana.buf"
-        position={[0.0, 0.05, 0.0]}
-        scale={1.0}
-        opacity={peopleTarget === "luana" ? 1.0 : 0.0}
-        pointSize={0.01}
-      />
-      <BufAsset
-        url="/buf/sunny.buf"
-        position={[0.0, 0.05, 0.0]}
-        scale={1.0}
-        opacity={peopleTarget === "sunny" ? 1.0 : 0.0}
-        pointSize={0.01}
-      />
-      <BufAsset
-        url="/buf/paul.buf"
-        position={[0.0, 0.05, 0.0]}
-        scale={1.0}
-        opacity={peopleTarget === "paul" ? 1.0 : 0.0}
-        pointSize={0.01}
-      />
-
-      {/* Default “idle” motion points (subtle life even when not hovering) */}
-      <BufAsset
-        url="/buf/person_idle.buf"
-        position={[0.0, -0.03, 0.0]}
-        scale={1.0}
-        opacity={hovered ? 0.15 : 0.35}
-        pointSize={0.008}
-      />
-
-      {/* Animated rock points shimmer */}
-      <BufAsset url="/buf/rock_animation_1.buf" position={[-0.3, 0.05, 0.1]} scale={1.0} opacity={0.22 + 0.25 * lineFade} pointSize={0.008} />
-      <BufAsset url="/buf/rock_animation_2.buf" position={[0.25, 0.02, -0.05]} scale={1.0} opacity={0.18 + 0.2 * peopleFade} pointSize={0.008} />
-      <BufAsset url="/buf/rock_animation_3.buf" position={[0.1, 0.07, 0.22]} scale={1.0} opacity={0.18} pointSize={0.008} />
+      {/* Minimal hero-only: no hover-driven assets yet */}
+      <BufAsset url="/buf/rock_animation_1.buf" position={[-0.25, 0.1, 0.05]} scale={1.0} opacity={0.12 + 0.14 * lineFade} pointSize={0.0035} />
+      <BufAsset url="/buf/rock_animation_2.buf" position={[0.25, 0.06, -0.08]} scale={1.0} opacity={0.1 + 0.1 * peopleFade} pointSize={0.0035} />
     </group>
   );
 }

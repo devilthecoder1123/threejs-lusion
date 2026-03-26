@@ -4,13 +4,63 @@
   box-sizing: border-box;
 }
 
+/* Match Lusion typography (remote WOFF2) */
+@font-face {
+  font-family: "Aeonik";
+  src: url("https://lusion.co/assets/fonts/Aeonik-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("https://lusion.co/assets/fonts/Aeonik-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Aeonik";
+  src: url("https://lusion.co/assets/fonts/Aeonik-RegularItalic.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBMPlexMono";
+  src: url("https://lusion.co/assets/fonts/IBMPlexMono-Regular.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBMPlexMono";
+  src: url("https://lusion.co/assets/fonts/IBMPlexMono-Medium.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LusionMono";
+  src: url("https://lusion.co/assets/fonts/LusionMono.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 html,
 body,
 #root {
   width: 100%;
   background-color: black;
   color: whitesmoke;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-family: Aeonik, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 main {
@@ -23,6 +73,10 @@ section {
   z-index: 2;
 }
 
+#canvas-elem {
+  background: #050712;
+}
+
 #canvas-elem::after {
   content: "";
   height: 100%;
@@ -31,209 +85,219 @@ section {
   top: 0;
   left: 0;
   z-index: -1;
-  background-image: url(/background-l.png);
-  background-repeat: no-repeat;
-  background-size: cover;
+  background: radial-gradient(
+      1200px 700px at 30% 80%,
+      rgba(210, 225, 255, 0.14),
+      rgba(0, 0, 0, 0) 60%
+    ),
+    radial-gradient(
+      900px 520px at 65% 35%,
+      rgba(255, 255, 255, 0.06),
+      rgba(0, 0, 0, 0) 55%
+    ),
+    linear-gradient(180deg, #020309 0%, #040613 60%, #020309 100%);
   transition: all 0.3s linear;
 }
 
 #section-1 {
-
-  --gap: 5rem;
-
   position: relative;
-  padding-bottom: 6rem;
-
-  nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1.5rem 2.5rem;
-    padding-top: 3.5rem;
-
-    .nav-elem:nth-child(2) {
-      i {
-        color: red;
-      }
-    }
-
-    svg {
-      max-width: 5rem;
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .middle {
-    display: flex;
-    gap: var(--gap);
-
-    .left,
-    .right {
-      width: 50%;
-    }
-
-    .left {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-block: 7.5rem;
-    }
-
-    .hero-left {
-      font-size: clamp(3.5rem, 6vw, 5.2rem);
-      line-height: 0.86;
-      text-align: left;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      width: min(34rem, 90%);
-      margin-right: auto;
-    }
-
-  }
-
-  .bottom {
-
-    display: flex;
-    gap: var(--gap);
-    align-items: flex-end;
-
-    .left,
-    .right {
-      width: 50%;
-    }
-
-    .hero-right {
-      font-size: clamp(2rem, 3.2vw, 3rem);
-      font-weight: 400;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      opacity: 0.9;
-      padding-left: 2.5rem;
-    }
-
-    .right {
-      p {
-        font-weight: 200;
-        line-height: 1.5;
-        opacity: 0.85;
-      }
-    }
-
-  }
-
-  .first-line {
-    width: 35rem;
-    background-color: rgba(255, 0, 0, 0.396);
-    height: 1px;
-    position: absolute;
-    transform: rotate(45deg) translate(0, -17rem);
-  }
-
-  .second-line {
-    width: 10rem;
-    background-color: rgba(255, 0, 0, 0.396);
-    height: 1px;
-    position: absolute;
-    transform: rotate(135deg);
-    top: 28%;
-    right: 12%;
-  }
-
-
+  overflow: hidden;
 }
 
-#section-2 {
-  .titles {
-    display: flex;
-    flex-direction: column;
-    padding-left: 17rem;
-    margin-block: 10rem;
-
-    .title {
-      display: flex;
-      gap: 4rem;
-      opacity: 0.3;
-      padding-block: 2rem;
-      transition: all 0.3s linear;
-      cursor: pointer;
-
-      h1 {
-        font-size: 4.5rem;
-        font-weight: 100;
-        line-height: 1;
-      }
-
-      small {
-        margin-top: 0.6rem;
-        font-size: 0.5rem;
-      }
-
-    }
-
-    .title:hover {
-      opacity: 1;
-    }
-
-
-
-  }
+#section-1 .mono {
+  font-family: IBMPlexMono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
-main:has(#section-2 .title:hover) #canvas-elem::after {
-  opacity: 0;
-}
-
-.images {
-  position: fixed;
-  height: 100%;
-  width: 100%;
+#section-1 .topbar {
+  position: absolute;
   top: 0;
   left: 0;
-
-  img {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    position: absolute;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    transition: all 0.3s linear;
-  }
-
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 26px;
 }
 
-main:has(#section-2 .title[img-title="tomorrowland"]:hover) .images #tomorrowland {
-  opacity: 1;
-  background-color: rgb(4, 7, 24);
+#section-1 .brand {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 22px;
 }
 
-main:has(#section-2 .title[img-title="navy-pier"]:hover) .images #navy-pier {
-  opacity: 1;
-  background-color: rgb(4, 7, 24);
+#section-1 .topbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
-main:has(#section-2 .title[img-title="msi-chicago"]:hover) .images #msi-chicago {
-  opacity: 1;
-  background-color: rgb(4, 7, 24);
+#section-1 .pill {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-family: IBMPlexMono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
 }
 
-main:has(#section-2 .title[img-title="phone"]:hover) .images #phone {
-  opacity: 1;
-  background-color: rgb(4, 7, 24);
+#section-1 .pill:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
-main:has(#section-2 .title[img-title="kikk"]:hover) .images #kikk {
-  opacity: 1;
-  background-color: rgba(1, 15, 92, 0.679);
+#section-1 .heroOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
 }
-main:has(#section-2 .title[img-title="kennedy"]:hover) .images #kennedy {
-  opacity: 1;
-  background-color: rgb(4, 7, 24);
+
+#section-1 .heroStage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-main:has(#section-2 .title[img-title="opera"]:hover) .images #opera {
+
+#section-1[data-hero-stage="0"] .heroStage--0,
+#section-1[data-hero-stage="1"] .heroStage--1 {
   opacity: 1;
-  background-color: rgb(176, 4, 4);
+  transform: translateY(0);
 }
+
+#section-1 .heroBigMark {
+  position: absolute;
+  left: 26px;
+  bottom: 26px;
+  font-size: clamp(90px, 14vw, 220px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+#section-1 .heroScrollCue {
+  position: absolute;
+  left: 26px;
+  bottom: 12px;
+  transform: translateY(100%);
+  opacity: 0.72;
+  font-size: 12px;
+}
+
+#section-1 .heroLeftLockup {
+  position: absolute;
+  left: 26px;
+  bottom: 26px;
+}
+
+#section-1 .heroEyebrow {
+  opacity: 0.8;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+#section-1 .heroH1 {
+  font-size: clamp(44px, 6vw, 92px);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+#section-1 .heroRightLockup {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  transform: translateY(140px);
+  opacity: 0.92;
+  text-align: right;
+}
+
+#section-1[data-hero-stage="1"] .heroRightLockup {
+  right: 26px;
+  bottom: 26px;
+  transform: translateY(0);
+  margin-top: 28px;
+}
+
+#section-1 .heroH2 {
+  font-size: clamp(20px, 2.4vw, 36px);
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 400;
+  opacity: 0.88;
+}
+
+#section-1 .heroTeam {
+  position: absolute;
+  top: 110px;
+  left: 26px;
+  font-size: clamp(70px, 12vw, 170px);
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  font-weight: 400;
+  opacity: 0.96;
+}
+
+#section-1[data-hero-stage="2"] .heroTeam {
+  display: none;
+}
+
+#section-1 .plusRow {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 56%;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.45;
+  font-size: 22px;
+  pointer-events: none;
+}
+
+#section-1 .plus {
+  transform: translateY(-50%);
+}
+
+#section-1 .scrollRail {
+  position: absolute;
+  right: 16px;
+  top: 120px;
+  bottom: 120px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 6;
+  border-radius: 2px;
+}
+
+#section-1 .scrollThumb {
+  display: block;
+  width: 2px;
+  height: 56px;
+  background: rgba(255, 255, 255, 0.66);
+  border-radius: 2px;
+  position: absolute;
+  top: 14%;
+}
+
+/* No PNG hover overlays: hover effects are done in WebGL (.buf) */
